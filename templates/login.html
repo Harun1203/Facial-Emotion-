@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Emotion Detect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 1. Global Reset & Box Model Fix */
+        * {
+            box-sizing: border-box; /* The FIX: keeps padding inside the card */
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 2. Card Container */
+        #user-form {
+            background: #ffffff;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 700;
+            color: #6366f1;
+            letter-spacing: -0.025em;
+        }
+
+        /* 3. Form Layout */
+        .form-item {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        /* 4. Styled Input Boxes */
+        .form-input {
+            width: 100%; 
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            color: #1e293b;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            border-color: #6366f1;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        /* 5. Checkbox Styling */
+        .checkbox-container {
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        #remember-me {
+            accent-color: #6366f1;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            margin-bottom: 0;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        /* 6. Error Message */
+        #error-msg {
+            color: #ef4444;
+            font-size: 0.875rem;
+            background: #fee2e2;
+            padding: 12px;
+            border-radius: 0.5rem;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        /* 7. Login Button */
+        #form-submit {
+            width: 100%;
+            padding: 14px;
+            background: #6366f1;
+            color: #ffffff;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        #form-submit:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 8. Switch Link */
+        #switch-form {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .text-link {
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .text-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <form id="user-form" action="/login" method="post">
+        <h2>Login</h2>
+
+        {% if error %}
+        <p id="error-msg">{{error}}</p>
+        {% endif %}
+
+        <div class="form-item">
+            <label for="username">Username</label>
+            <input class="form-input" type="text" id="username" name="username" placeholder="Enter your username" required>
+        </div>
+
+        <div class="form-item">
+            <label for="password">Password</label>
+            <input class="form-input" type="password" id="password" name="password" placeholder="Enter your password" required>
+        </div>
+
+
+        <input id="form-submit" type="submit" value="Login">
+
+        <div id="switch-form">
+            <p>Don't have an account? <a class="text-link" href="/register">Register</a></p>
+        </div>
+    </form>
+
+</body>
+</html>

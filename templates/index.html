@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Analysis | Emotion Detect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 1. Global Reset & Plain Background Fix */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            /* 1a. The Primary Gradient */
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative; /* Essential for decorative shapes */
+            overflow-x: hidden; /* Prevents decorative shapes from creating scrollbars */
+        }
+
+        /* 1b. The Pattern Overlay (Add texture) */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* A very light, faint pattern */
+            background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%236366f1" fill-opacity="0.03"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2v-4h4v-2H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+            opacity: 1;
+            z-index: -2; /* Sits behind everything */
+        }
+
+        /* 1c. Decorative Blurred Shape (Top Right) */
+        body::after {
+            content: "";
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            filter: blur(50px);
+            z-index: -1;
+        }
+
+        /* 2. Header Style */
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #6366f1; /* Your primary Indigo */
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative; /* To stay above shapes */
+        }
+
+        /* 3. Video Container */
+        .camera-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            max-width: 100%;
+            position: relative; /* To stay above shapes */
+        }
+
+        video {
+            display: block;
+            border-radius: 0.75rem;
+            background: #000;
+            width: 100%;
+            max-width: 640px;
+            height: auto;
+            border: 4px solid #f1f5f9;
+        }
+
+        /* 4. Action Button */
+        button {
+            margin-top: 25px;
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            background: #6366f1;
+            color: #ffffff;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative; /* To stay above shapes */
+        }
+
+        button:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* 5. Result Display */
+        #result {
+            margin-top: 30px;
+            background: #ffffff;
+            padding: 20px 40px;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            border-left: 6px solid #6366f1;
+            min-width: 320px;
+            text-align: center;
+            position: relative; /* To stay above shapes */
+        }
+
+        .status-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        #emotion-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        /* 6. Responsive Fixes */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.75rem; }
+            button { width: 100%; justify-content: center; }
+            body::after { width: 200px; height: 200px; top: -50px; right: -50px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1><i class="fas fa-microchip"></i> AI Live Analysis</h1>
+
+    <div class="camera-card">
+        <video id="video" width="640" height="480" autoplay></video>
+    </div>
+
+    <button onclick="capture()">
+        <i class="fas fa-camera"></i> Analyze Emotion
+    </button>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <div id="result">
+        <span class="status-label">Current Sentiment</span>
+        <span id="emotion-text">Position your face to begin...</span>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
